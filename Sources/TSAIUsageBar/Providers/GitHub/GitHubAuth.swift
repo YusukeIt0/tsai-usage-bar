@@ -55,6 +55,9 @@ enum GitHubAuth {
 
     static func remove() { try? FileManager.default.removeItem(at: tokenURL) }
 
+    /// Forgets the token after GitHub refused `accessToken`, unless a newer one has been saved since.
+    static func remove(ifAccessToken accessToken: String) { GitHubTokenStore.file.remove(ifAccessToken: accessToken) }
+
     // MARK: Device flow
 
     static func startDeviceFlow() async throws -> DeviceCode {
@@ -94,27 +97,18 @@ enum GitHubAuth {
         throw AuthError.expired
     }
 
-    /// A usable access token, refreshing it when it is about to expire.
+    /// A usable access token, refreshing it when it is about to expire. Reads running at the
+    /// same time share one refresh (see `GitHubTokenRefresher`).
     static func validAccessToken() async throws -> String? {
-        guard var t = load() else { return nil }
-        if let exp = t.accessExpires, exp.timeIntervalSinceNow < 300 {
-            guard let refresh = t.refreshToken, (t.refreshExpires ?? .distantFuture) > Date() else {
-                remove()
-                return nil
-            }
-            let r = try await post("https://github.com/login/oauth/access_token", [
-                "client_id": clientID, "grant_type": "refresh_token", "refresh_token": refresh,
-            ])
-            guard let fresh = tokens(from: r) else {
-                if (r["error"] as? String) == "bad_refresh_token" { remove(); return nil }
-                throw AuthError.invalid
-            }
-            let login = t.login
-            t = fresh
-            t.login = login
-            try save(t)
-        }
-        return t.accessToken
+        try await refresher.validAccessToken()
+    }
+
+    private static let refresher = GitHubTokenRefresher(store: .file) { refreshToken in
+        let r = try await post("https://github.com/login/oauth/access_token", [
+            "client_id": clientID, "grant_type": "refresh_token", "refresh_token": refreshToken,
+        ])
+        if let fresh = tokens(from: r) { return .tokens(fresh) }
+        return (r["error"] as? String) == "bad_refresh_token" ? .badRefreshToken : .failed
     }
 
     private static func tokens(from r: [String: Any]) -> Tokens? {
@@ -147,6 +141,82 @@ enum GitHubAuth {
             return ((try? JSONSerialization.jsonObject(with: data)) as? [String: Any]) ?? [:]
         } catch {
             throw AuthError.network
+        }
+    }
+}
+
+/// Where the GitHub token is kept. Replaced in tests.
+struct GitHubTokenStore: Sendable {
+    var load: @Sendable () -> GitHubAuth.Tokens?
+    var save: @Sendable (GitHubAuth.Tokens) throws -> Void
+    var remove: @Sendable () -> Void
+
+    static let file = GitHubTokenStore(load: { GitHubAuth.load() },
+                                       save: { try GitHubAuth.save($0) },
+                                       remove: { GitHubAuth.remove() })
+
+    /// Forgets the token only while it is still the refused one, so a token saved by a refresh
+    /// or a new connection in the meantime is kept.
+    func remove(ifAccessToken accessToken: String) {
+        if load()?.accessToken == accessToken { remove() }
+    }
+}
+
+/// Refreshes the GitHub access token at most once at a time.
+///
+/// GitHub replaces the refresh token each time it is used. The usage, contribution and
+/// per-day reads run at the same time, so when the access token was about to expire each of
+/// them refreshed with the same refresh token: the first succeeded, the next was refused
+/// with `bad_refresh_token` and deleted the token the first had just saved, leaving GitHub
+/// "not connected" (2026-11-29). Now the reads that arrive during a refresh wait for it and
+/// use its token, and a refused refresh forgets the token only if nothing newer was saved.
+actor GitHubTokenRefresher {
+    enum Response: Sendable {
+        case tokens(GitHubAuth.Tokens)
+        case badRefreshToken
+        case failed
+    }
+
+    typealias Exchange = @Sendable (_ refreshToken: String) async throws -> Response
+
+    /// Refresh when the access token expires within this many seconds.
+    static let margin: TimeInterval = 300
+
+    private let store: GitHubTokenStore
+    private let exchange: Exchange
+    private var inFlight: Task<String?, Error>?
+
+    init(store: GitHubTokenStore, exchange: @escaping Exchange) {
+        self.store = store
+        self.exchange = exchange
+    }
+
+    func validAccessToken() async throws -> String? {
+        if let inFlight { return try await inFlight.value }
+        guard let t = store.load() else { return nil }
+        guard let exp = t.accessExpires, exp.timeIntervalSinceNow < Self.margin else { return t.accessToken }
+        let task = Task { try await refresh(t) }
+        inFlight = task
+        defer { inFlight = nil }
+        return try await task.value
+    }
+
+    private func refresh(_ t: GitHubAuth.Tokens) async throws -> String? {
+        guard let refreshToken = t.refreshToken, (t.refreshExpires ?? .distantFuture) > Date() else {
+            store.remove()
+            return nil
+        }
+        switch try await exchange(refreshToken) {
+        case .tokens(var fresh):
+            fresh.login = t.login
+            try store.save(fresh)
+            return fresh.accessToken
+        case .badRefreshToken:
+            if let current = store.load(), current.refreshToken != refreshToken { return current.accessToken }
+            store.remove()
+            return nil
+        case .failed:
+            throw GitHubAuth.AuthError.invalid
         }
     }
 }
