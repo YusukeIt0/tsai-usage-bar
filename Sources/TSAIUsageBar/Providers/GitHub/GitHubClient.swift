@@ -10,7 +10,7 @@ enum GitHubClient {
         do {
             guard let token = try await GitHubAuth.validAccessToken() else { return .failure(.notSignedIn) }
             let (userData, userStatus) = try await GitHubAPI.get("/user", token: token)
-            if userStatus == 401 { GitHubAuth.remove(); return .failure(.notSignedIn) }
+            if userStatus == 401 { GitHubAuth.remove(ifAccessToken: token); return .failure(.notSignedIn) }
             guard userStatus == 200, let user = (try? JSONSerialization.jsonObject(with: userData)) as? [String: Any],
                   let login = user["login"] as? String else { return .failure(.failed(nil)) }
             let plan = (user["plan"] as? [String: Any])?["name"] as? String
