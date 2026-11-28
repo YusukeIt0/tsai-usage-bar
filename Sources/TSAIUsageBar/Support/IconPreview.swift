@@ -79,6 +79,10 @@ enum UIPreview {
                 }
             }
             save(SettingsView(model: model, settings: settings, updates: updates, notifier: Notifier()), scheme: .light, to: "\(outputDir)/settings-\(lang.code).png")
+            for code in [nil, "ABCD-1234"] {
+                save(GitHubConnectSheet(code: code, strings: settings.strings, copy: {}, open: {}, cancel: {}), scheme: .light,
+                     to: "\(outputDir)/github-connect-\(code == nil ? "requesting" : "code")-\(lang.code).png")
+            }
         }
     }
 

@@ -130,7 +130,7 @@ struct GitHubSettingsRow: View {
             HStack {
                 Text("GitHub Actions")
                 Spacer()
-                if source.deviceCode != nil {
+                if source.connecting {
                     Button(s.cancel) { source.cancelConnect() }
                 } else if let login = source.login {
                     Text(active ? "\(s.connected) (\(login))" : s.pausedHidden).foregroundStyle(.secondary)
@@ -139,9 +139,7 @@ struct GitHubSettingsRow: View {
                     Button(s.connectGitHub) { source.connect() }
                 }
             }
-            if let code = source.deviceCode {
-                Text(s.githubEnterCode(code)).font(.caption.monospaced()).textSelection(.enabled)
-            } else if source.connectError != nil {
+            if !source.connecting, source.connectError != nil {
                 Text(s.linkFailed).font(.caption).foregroundStyle(.orange)
             }
             if source.login != nil {
@@ -160,6 +158,13 @@ struct GitHubSettingsRow: View {
                 Text(s.budgetHelp).font(.caption2).foregroundStyle(.secondary)
             }
         }
+        .sheet(isPresented: Binding(get: { source.connecting },
+                                    set: { shown in if !shown, source.connecting { source.cancelConnect() } })) {
+            GitHubConnectSheet(code: source.deviceCode, strings: s,
+                               copy: { source.copyCode() },
+                               open: { source.openVerificationPage() },
+                               cancel: { source.cancelConnect() })
+        }
         .onAppear {
             budgetText = settings.githubBudgetUSD.map { USDText.format($0).replacingOccurrences(of: "$", with: "") } ?? ""
         }
@@ -171,5 +176,51 @@ struct GitHubSettingsRow: View {
         if t.isEmpty { settings.githubBudgetUSD = nil; return }
         guard let v = Double(t), v.isFinite, v >= 0, v <= 100_000 else { return }
         settings.githubBudgetUSD = v > 0 ? v : nil
+    }
+}
+
+/// Shown while connecting GitHub: the one-time code, that it was copied, and what to do next.
+/// GitHub opens only from Open GitHub, so the code is seen before the browser covers it.
+struct GitHubConnectSheet: View {
+    let code: String?
+    let strings: Strings
+    let copy: () -> Void
+    let open: () -> Void
+    let cancel: () -> Void
+
+    private var s: Strings { strings }
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Text(s.connectGitHub).font(.headline)
+            if let code {
+                Text(code)
+                    .font(.system(size: 30, weight: .semibold, design: .monospaced))
+                    .textSelection(.enabled)
+                Label(s.githubCodeCopied, systemImage: "checkmark.circle.fill")
+                    .font(.callout)
+                    .foregroundStyle(.green)
+                Text(s.githubCodeSteps)
+                    .font(.callout)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 6) {
+                    ProgressView().controlSize(.small)
+                    Text(s.githubWaitingApproval).font(.caption).foregroundStyle(.secondary)
+                }
+            } else {
+                ProgressView().controlSize(.small).padding(.vertical, 24)
+            }
+            HStack {
+                Button(s.cancel, action: cancel).keyboardShortcut(.cancelAction)
+                Spacer()
+                if code != nil {
+                    Button(s.copyCodeAgain, action: copy)
+                    Button(s.openGitHub, action: open).keyboardShortcut(.defaultAction)
+                }
+            }
+        }
+        .padding(20)
+        .frame(width: 360)
     }
 }
