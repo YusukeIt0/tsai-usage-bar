@@ -75,7 +75,7 @@ curl -fsSL https://raw.githubusercontent.com/YusukeIt0/tsai-usage-bar/main/insta
 
 **Disconnect** or uninstall puts the previous setting back. Values update with each Claude Code response. If you aren't signed in to Claude Code, the app offers **Sign in to Claude Code in browser** (`claude auth login`).
 
-**GitHub Actions**: Settings → **Connect GitHub**. The app copies a one-time code and opens GitHub; paste it and authorize the *TSAI UsageBar* GitHub App. Its only permission is reading your plan and billing usage ("Plan: read"); your contribution calendar needs no extra permission.
+**GitHub Actions**: Settings → **Connect GitHub**. The app shows a one-time code and copies it; click **Open GitHub**, paste the code and authorize the *TSAI UsageBar* GitHub App. The app connects as soon as you approve. Its only permission is reading your plan and billing usage ("Plan: read"); your contribution calendar needs no extra permission.
 
 - Standard runners on public repositories are free with no limit, so `M` shows the monthly included usage that private repositories consume (Free: 12 USD, Pro: 18 USD of compute; other plans show "—").
 - It resets at 00:00 UTC on the 1st. GitHub's totals can lag by a few hours.

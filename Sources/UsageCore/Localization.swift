@@ -288,7 +288,11 @@ public enum StringKey: String, CaseIterable, Sendable {
     case freeQuotaUsedUp
     case githubNotConnected
     case connectGitHub
-    case githubEnterCode
+    case githubCodeCopied
+    case githubCodeSteps
+    case openGitHub
+    case copyCodeAgain
+    case githubWaitingApproval
     case githubUnknownPlan
     case githubTooManyRepos
     case pausedHidden
@@ -353,7 +357,6 @@ public struct Strings: Sendable {
     public func privateFreeQuotaWithBudget(_ amount: String) -> String { t(.privateFreeQuotaWithBudget, ["amount": amount]) }
     public func budgetRowTitle(_ amount: String) -> String { t(.budgetRowTitle, ["amount": amount]) }
     public func budgetSpent(_ used: String, _ total: String) -> String { t(.budgetSpent, ["used": used, "total": total]) }
-    public func githubEnterCode(_ code: String) -> String { t(.githubEnterCode, ["code": code]) }
 
     /// "1,297 contributions" for the shown weeks.
     public func contributionsTotal(_ count: Int) -> String {
@@ -446,6 +449,11 @@ public struct Strings: Sendable {
     public var freeQuotaUsedUp: String { t(.freeQuotaUsedUp) }
     public var githubNotConnected: String { t(.githubNotConnected) }
     public var connectGitHub: String { t(.connectGitHub) }
+    public var githubCodeCopied: String { t(.githubCodeCopied) }
+    public var githubCodeSteps: String { t(.githubCodeSteps) }
+    public var openGitHub: String { t(.openGitHub) }
+    public var copyCodeAgain: String { t(.copyCodeAgain) }
+    public var githubWaitingApproval: String { t(.githubWaitingApproval) }
     public var githubUnknownPlan: String { t(.githubUnknownPlan) }
     public var githubTooManyRepos: String { t(.githubTooManyRepos) }
     public var pausedHidden: String { t(.pausedHidden) }

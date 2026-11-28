@@ -9,12 +9,16 @@ final class GitHubSource: ObservableObject, UsageSource {
     typealias UsageReader = @Sendable () async -> Result<ProviderSnapshot, ProviderError>
     typealias DailyReader = @Sendable ([String]) async -> Result<GitHubDailyClient.Result, ProviderError>
     typealias ContributionsReader = @Sendable () async -> Result<ContributionCalendar, ProviderError>
+    typealias DeviceFlowStarter = @Sendable () async throws -> GitHubAuth.DeviceCode
+    typealias ApprovalWaiter = @Sendable (GitHubAuth.DeviceCode) async throws -> GitHubAuth.Tokens
 
     let provider = Provider.github
     /// GitHub's "Budgets and alerts" page for the signed-in personal account.
     static let budgetsURL = URL(string: "https://github.com/settings/billing/budgets")!
     @Published private(set) var status = ProviderStatus()
     @Published private(set) var login: String?
+    /// True from pressing Connect until GitHub approves, connecting fails or it is cancelled.
+    @Published private(set) var connecting = false
     /// Shown while connecting: the code the person enters in the browser.
     @Published private(set) var deviceCode: String?
     @Published private(set) var connectError: GitHubAuth.AuthError?
@@ -44,6 +48,13 @@ final class GitHubSource: ObservableObject, UsageSource {
     private let policy = GitHubFetchPolicy()
     private var timer: Timer?
     private var connectTask: Task<Void, Never>?
+    /// Identifies the current connection attempt, so a cancelled one cannot clear a newer one.
+    private var connectID = UUID()
+    private var verificationURL: URL?
+    private let startDeviceFlow: DeviceFlowStarter
+    private let waitForApproval: ApprovalWaiter
+    private let copyText: (String) -> Void
+    private let openURL: (URL) -> Void
     private var active = true
     private var sleeping = false
 
@@ -53,7 +64,14 @@ final class GitHubSource: ObservableObject, UsageSource {
          readContributions: @escaping ContributionsReader = { await GitHubContributionsClient.read() },
          hasToken: @escaping () -> Bool = { GitHubAuth.load() != nil },
          forgetToken: @escaping () -> Void = { GitHubAuth.remove() },
-         login: String? = GitHubAuth.load()?.login) {
+         login: String? = GitHubAuth.load()?.login,
+         startDeviceFlow: @escaping DeviceFlowStarter = { try await GitHubAuth.startDeviceFlow() },
+         waitForApproval: @escaping ApprovalWaiter = { try await GitHubAuth.waitForApproval($0) },
+         copyText: @escaping (String) -> Void = { text in
+             NSPasteboard.general.clearContents()
+             NSPasteboard.general.setString(text, forType: .string)
+         },
+         openURL: @escaping (URL) -> Void = { NSWorkspace.shared.open($0) }) {
         self.paths = paths
         self.readUsage = readUsage
         self.readDays = readDays
@@ -61,6 +79,10 @@ final class GitHubSource: ObservableObject, UsageSource {
         self.hasToken = hasToken
         self.forgetToken = forgetToken
         self.login = login
+        self.startDeviceFlow = startDeviceFlow
+        self.waitForApproval = waitForApproval
+        self.copyText = copyText
+        self.openURL = openURL
         daily = GitHubDailyStore.load(paths: paths)
         contributions = login == nil ? nil : ContributionStore.load(paths: paths)
         status.snapshot = SnapshotStore.load(paths.snapshotURL(.github))
@@ -176,39 +198,59 @@ final class GitHubSource: ObservableObject, UsageSource {
 
     // MARK: Connection
 
-    /// Device flow: copies the code, opens the browser, waits for approval.
+    /// Device flow: gets a code, copies it and waits for approval. The connect sheet shows the
+    /// code first; GitHub opens only from its Open GitHub button (`openVerificationPage`).
     func connect() {
         guard connectTask == nil else { return }
         connectError = nil
+        connecting = true
+        let id = UUID()
+        connectID = id
+        let startDeviceFlow = startDeviceFlow
+        let waitForApproval = waitForApproval
         connectTask = Task {
-            defer {
-                self.deviceCode = nil
-                self.connectTask = nil
-            }
+            defer { if self.connectID == id { self.endConnecting() } }
             do {
-                let code = try await GitHubAuth.startDeviceFlow()
+                let code = try await startDeviceFlow()
+                try Task.checkCancellation()
                 self.deviceCode = code.userCode
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(code.userCode, forType: .string)
-                NSWorkspace.shared.open(code.verificationURL)
-                let tokens = try await GitHubAuth.waitForApproval(code)
+                self.verificationURL = code.verificationURL
+                self.copyText(code.userCode)
+                let tokens = try await waitForApproval(code)
                 self.login = tokens.login
                 self.status.lastError = nil
                 self.refresh(force: true)
             } catch is CancellationError {
                 return
-            } catch let e as GitHubAuth.AuthError {
-                self.connectError = e
             } catch {
-                self.connectError = .network
+                // A cancelled attempt can also end in a network error; it is not a failure.
+                guard self.connectID == id else { return }
+                self.connectError = (error as? GitHubAuth.AuthError) ?? .network
             }
         }
     }
 
+    /// Copies the code again, for the connect sheet.
+    func copyCode() {
+        if let deviceCode { copyText(deviceCode) }
+    }
+
+    /// Opens GitHub's code entry page, for the connect sheet.
+    func openVerificationPage() {
+        if let verificationURL { openURL(verificationURL) }
+    }
+
     func cancelConnect() {
         connectTask?.cancel()
+        connectID = UUID()
+        endConnecting()
+    }
+
+    private func endConnecting() {
         connectTask = nil
+        connecting = false
         deviceCode = nil
+        verificationURL = nil
     }
 
     /// Forgets the token on this Mac. The authorization itself can be revoked on GitHub.
