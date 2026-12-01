@@ -1,6 +1,15 @@
 name: CI
 on:
   pull_request:
+    # Documentation-only pull requests skip the macOS build. Code, scripts,
+    # resources, language files and this workflow still run the full job, and
+    # every push to main does too. main has no required checks, so a skipped
+    # check cannot block a merge; if required checks are added, replace this
+    # with a changes job that passes docs-only pull requests.
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'LICENSE'
   push:
     branches: [main]
 concurrency:
