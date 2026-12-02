@@ -21,21 +21,31 @@ struct UsageBar: View {
     }
 }
 
-/// A bar with two coloured parts from the left: free usage, then budget.
+/// A bar with two coloured parts: free usage and budget. Usage takes the free amount first,
+/// so the free part sits where the bar moves first: on the left when it fills (used),
+/// on the right when it shrinks (remaining).
 struct SplitUsageBar: View {
     let free: Double
     let budget: Double
+    var freeOnRight = false
     static let freeColor = Color.blue
     static let budgetColor = Color.orange
 
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width
+            let freePart = Rectangle().fill(Self.freeColor.opacity(0.85)).frame(width: w * min(1, max(0, free)))
+            let budgetPart = Rectangle().fill(Self.budgetColor.opacity(0.85)).frame(width: w * min(1, max(0, budget)))
             ZStack(alignment: .leading) {
                 Capsule().fill(Color.primary.opacity(0.12))
                 HStack(spacing: 0) {
-                    Rectangle().fill(Self.freeColor.opacity(0.85)).frame(width: w * min(1, max(0, free)))
-                    Rectangle().fill(Self.budgetColor.opacity(0.85)).frame(width: w * min(1, max(0, budget)))
+                    if freeOnRight {
+                        budgetPart
+                        freePart
+                    } else {
+                        freePart
+                        budgetPart
+                    }
                 }
                 .clipShape(Capsule())
             }

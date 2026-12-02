@@ -19,7 +19,7 @@ struct GitHubPanel: View {
                       stale: stale, settings: settings, now: now) {
                 if kind == .month, let split = budgetSplit {
                     // Free usage and budget in different colours, so the mix is visible at a glance.
-                    SplitUsageBar(free: split.free, budget: split.budget)
+                    SplitUsageBar(free: split.free, budget: split.budget, freeOnRight: settings.displayMode == .remaining)
                         .opacity(stale ? 0.5 : 1)
                     HStack(spacing: 10) {
                         LegendDot(color: SplitUsageBar.freeColor, text: s.legendFree)
