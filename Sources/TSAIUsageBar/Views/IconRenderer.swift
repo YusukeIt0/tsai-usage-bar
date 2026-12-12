@@ -42,6 +42,7 @@ enum IconRenderer {
         switch provider {
         case .claude: shape = claudeShape; padding = 13
         case .codex: shape = codexShape; padding = 12
+        case .muse: shape = museShape; padding = 12
         case .github: shape = githubShape; padding = 10
         }
         // Size the silhouette to the label; "H100%" must fit without clipping.
@@ -94,6 +95,32 @@ enum IconRenderer {
         path.append(NSBezierPath(roundedRect: CGRect(x: w - arm - 1, y: 9.5, width: arm + 1, height: 3.5), xRadius: 0.6, yRadius: 0.6))
         let textBox = CGRect(x: bodyX, y: 5, width: bodyW, height: 11)
         return (path, textBox)
+    }
+
+    /// Three rounded, slanted strokes form a single silhouette behind the weekly label.
+    static func museShape(_ w: CGFloat) -> (NSBezierPath, CGRect) {
+        let path = NSBezierPath()
+        func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: w * x, y: y) }
+        func curve(_ x1: CGFloat, _ y1: CGFloat, _ x2: CGFloat, _ y2: CGFloat, _ x: CGFloat, _ y: CGFloat) {
+            path.curve(to: point(x, y), controlPoint1: point(x1, y1), controlPoint2: point(x2, y2))
+        }
+        path.move(to: point(0.005, 10.5))
+        curve(0.022, 7, 0.178, 0.4, 0.255, 0.4)
+        curve(0.327, 0.4, 0.321, 2.85, 0.303, 4.8)
+        curve(0.355, 4.25, 0.443, 0.5, 0.524, 0.5)
+        curve(0.596, 0.5, 0.584, 3.1, 0.568, 4.9)
+        curve(0.651, 3.5, 0.723, 0.8, 0.786, 0.8)
+        curve(0.86, 0.8, 0.851, 3.2, 0.868, 4.3)
+        curve(0.886, 5.4, 1.02, 4.6, 0.995, 8.25)
+        curve(0.97, 12.3, 0.85, 17.6, 0.76, 17.6)
+        curve(0.698, 17.6, 0.684, 16.4, 0.698, 14.7)
+        curve(0.673, 14.85, 0.554, 17.65, 0.486, 17.65)
+        curve(0.43, 17.65, 0.406, 16.8, 0.427, 14.7)
+        curve(0.39, 14.8, 0.286, 17.6, 0.208, 17.6)
+        curve(0.146, 17.6, 0.136, 16.5, 0.133, 15.15)
+        curve(0.126, 13.8, -0.016, 14.3, 0.005, 10.5)
+        path.close()
+        return (path, CGRect(x: 0, y: 4, width: w, height: 11))
     }
 
     /// Cat head (Octocat-like silhouette): a rounded face with two pointed ears.

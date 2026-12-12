@@ -3,12 +3,14 @@ import Foundation
 public enum Provider: String, Codable, CaseIterable, Sendable {
     case claude
     case codex
+    case muse
     case github
 
     public var displayName: String {
         switch self {
         case .claude: return "Claude Code"
         case .codex: return "Codex"
+        case .muse: return "Muse"
         case .github: return "GitHub Actions"
         }
     }
@@ -17,12 +19,13 @@ public enum Provider: String, Codable, CaseIterable, Sendable {
     public var windows: [WindowKind] {
         switch self {
         case .claude, .codex: return [.fiveHour, .sevenDay]
+        case .muse: return [.sevenDay]
         case .github: return [.month]
         }
     }
 }
 
-/// The two usage windows the app shows. Values are never moved between kinds.
+/// The usage windows the app shows. Values are never moved between kinds.
 public enum WindowKind: String, Codable, CodingKeyRepresentable, CaseIterable, Sendable {
     case fiveHour
     case sevenDay
@@ -99,6 +102,10 @@ public struct ProviderSnapshot: Codable, Equatable, Sendable {
     public var resetCredits: ResetCredits?
     /// The service's plan identifier, when its reply includes one (Codex, GitHub).
     public var plan: String?
+    /// Muse can give a reset date without a time. Keep that label separate from a real instant.
+    public var museResetLabel: String?
+    /// Formatted top-up balance. Never part of the weekly allowance.
+    public var museAdditionalTokens: String?
 
     public init(windows: [WindowKind: UsageWindow], fetchedAt: Date, reportedKinds: [WindowKind]? = nil) {
         self.windows = windows

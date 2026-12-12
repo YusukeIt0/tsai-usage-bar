@@ -49,6 +49,7 @@ struct SettingsView: View {
                 CodexSettingsRow(source: model.codex, active: model.isActive(.codex), settings: settings)
                 ResetCreditNotifyRow(settings: settings, notifier: notifier)
                 ClaudeSettingsRow(source: model.claude, active: model.isActive(.claude), settings: settings, linkError: $linkError)
+                MuseSettingsRow(source: model.muse, active: model.isActive(.muse), settings: settings)
                 GitHubSettingsRow(source: model.github, active: model.isActive(.github), settings: settings)
                 if let linkError {
                     Text(linkError).font(.caption).foregroundStyle(.red)
@@ -83,6 +84,8 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .frame(width: 420)
+        // Keep the title bar and the form on screen. Grouped forms scroll when constrained.
+        .frame(maxHeight: NSScreen.main.map { $0.visibleFrame.height - 52 })
         .fixedSize(horizontal: false, vertical: true)
         .onAppear {
             launchAtLogin = settings.launchAtLogin
@@ -101,7 +104,13 @@ struct SettingsView: View {
             Toggle(s.itemName(id), isOn: Binding(
                 get: { isOn },
                 set: { on in
-                    if on { settings.enabledItems.insert(id) } else if !isLast { settings.enabledItems.remove(id) }
+                    if on {
+                        settings.enabledItems.insert(id)
+                    } else if !isLast {
+                        settings.enabledItems.remove(id)
+                        // Honor an explicit opt-out even if the first Muse read is still pending.
+                        if id.provider == .muse { settings.initializedProviders.insert(.muse) }
+                    }
                 }))
             .disabled(isLast)
             if !offered {

@@ -33,6 +33,12 @@ quit_app() {
 uninstall() {
   msg "TSAI UsageBarをアンインストールします…" "Uninstalling TSAI UsageBar…"
   quit_app
+  # Only versions with the dedicated WebKit profile create these files.
+  if [ -f "$SUPPORT_DIR/muse-snapshot.json" ] || [ -f "$SUPPORT_DIR/muse-recovery" ]; then
+    "$APP_PATH/Contents/MacOS/TSAIUsageBar" --clear-muse-profile > /dev/null 2>&1 ||
+      fail "Museのログイン状態を消去できませんでした。設定で連携を解除してください。" \
+        "Could not remove the Muse session. Disconnect Muse in Settings and try again."
+  fi
   # Restore Claude Code's original statusLine before removing the relay.
   HOOK="$SUPPORT_DIR/bin/tsai-usagebar-hook"
   [ -x "$HOOK" ] || HOOK="$APP_PATH/Contents/MacOS/tsai-usagebar-hook"

@@ -254,6 +254,13 @@ public enum StringKey: String, CaseIterable, Sendable {
     case claudeNotInstalled
     case claudeNotLinked
     case claudeWaiting
+    case connectMuse
+    case museConnectHelp
+    case museExpired
+    case museAdditionalTokens
+    case museDisconnectTitle
+    case museDisconnectMessage
+    case museClearFailed
     case menuBarItems
     case reorderHint
     case keepOneHint
@@ -419,6 +426,13 @@ public struct Strings: Sendable {
     public var claudeNotInstalled: String { t(.claudeNotInstalled) }
     public var claudeNotLinked: String { t(.claudeNotLinked) }
     public var claudeWaiting: String { t(.claudeWaiting) }
+    public var connectMuse: String { t(.connectMuse) }
+    public var museConnectHelp: String { t(.museConnectHelp) }
+    public var museExpired: String { t(.museExpired) }
+    public var museAdditionalTokens: String { t(.museAdditionalTokens) }
+    public var museDisconnectTitle: String { t(.museDisconnectTitle) }
+    public var museDisconnectMessage: String { t(.museDisconnectMessage) }
+    public var museClearFailed: String { t(.museClearFailed) }
     public var menuBarItems: String { t(.menuBarItems) }
     public var reorderHint: String { t(.reorderHint) }
     public var keepOneHint: String { t(.keepOneHint) }

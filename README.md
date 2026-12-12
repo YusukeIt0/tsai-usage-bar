@@ -1,6 +1,6 @@
 # <img src="Resources/icon/AppIcon-1024.png" alt="" width="40" align="top"> TSAI UsageBar
 
-A lightweight macOS menu bar app that shows how much of your **Claude Code** and **Codex** usage limits is left and when they reset, plus your **GitHub Actions** free usage for private repositories.
+A lightweight macOS menu bar app that shows how much of your **Claude Code**, **Codex** and **Muse** usage limits is left and when they reset, plus your **GitHub Actions** free usage for private repositories.
 
 <p>
   <img src="docs/images/icons-light.png" alt="Menu bar icons on a light menu bar" width="640"><br>
@@ -10,35 +10,36 @@ A lightweight macOS menu bar app that shows how much of your **Claude Code** and
 <p>
   <img src="docs/images/popover-claude.png" alt="Claude Code panel with 5-hour and 7-day bars and reset times" width="280">
   <img src="docs/images/popover-codex.png" alt="Codex panel" width="280">
+  <img src="docs/images/popover-muse.png" alt="Muse panel with the weekly allowance, reset date, separate extra tokens and daily chart" width="280">
   <img src="docs/images/popover-github.png" alt="GitHub Actions panel: a free-plus-budget bar split into blue (free) and orange (budget), the budget on its own, the amount spent, a Set budget on GitHub button, the daily chart, and a 13-week contribution graph with a hover bubble reading 69 contributions on November 19" width="280">
 </p>
 
-<sub>In these screenshots the Claude Code and Codex daily bars and the $10 GitHub budget are sample values; all other numbers are real.</sub>
+<sub>The icon examples, Muse panel, Claude Code and Codex daily bars and $10 GitHub budget use sample values.</sub>
 
-> **Unofficial.** Not affiliated with, endorsed by, or sponsored by Anthropic, OpenAI or GitHub. Claude and Claude Code are trademarks of Anthropic, PBC. Codex and OpenAI are trademarks of OpenAI. GitHub and the Octocat are trademarks of GitHub, Inc. The icons are simplified silhouettes used only to tell the services apart.
+> **Unofficial.** Not affiliated with, endorsed by, or sponsored by Anthropic, OpenAI, Meta or GitHub. Claude and Claude Code are trademarks of Anthropic, PBC. Codex and OpenAI are trademarks of OpenAI. GitHub and the Octocat are trademarks of GitHub, Inc. The icons are simplified silhouettes used only to tell the services apart.
 
 ## What it shows
 
 | Item | Meaning |
 |---|---|
 | `H42%` | 5-hour limit (Claude Code, Codex) |
-| `W68%` | 7-day limit (Claude Code, Codex) |
+| `W68%` | 7-day limit (Claude Code, Codex, Muse) |
 | `M42%` | This month's free GitHub Actions usage for private repositories |
-| `H—` | No current value (never received, or for Codex and GitHub, the reset time passed and no new value has arrived yet) |
+| `H—` | No current value (never received, or the reported reset time passed and no new value has arrived yet) |
 
 - Numbers show **remaining** by default (100 − used). Switch to **used** in Settings.
 - Each icon fills like a battery: the solid part matches the number shown, and the rest is faint. With no value, the whole icon is faint.
-- Up to five items: Claude Code H/W, Codex H/W and GitHub Actions M. Turn each on or off in Settings; hold ⌘ and drag to reorder. Turning off all of a service's items pauses it.
+- Up to six items including Claude Code H/W, Codex H/W, Muse W and GitHub Actions M. Turn each on or off in Settings. Hold ⌘ and drag to reorder. Turning off all of a service's items pauses it.
 - Click an item to see that service's bars, reset times (in your Mac's time zone) and time remaining.
-- The panel title shows your plan, as each service names it: Claude Code from `claude auth status` (for example *Pro*, *Max*, *Ultra*), Codex from its usage reply (*Plus*, *Pro 100*, …) and GitHub from your account (*Free*, *Pro*). A plan the app has no name for is shown as the service sends it.
+- The panel title shows your plan, as each service names it: Claude Code from `claude auth status` (for example *Pro*, *Max*, *Ultra*), Codex from its usage reply (*Plus*, *Pro 100*, …), Muse from its Usage panel and GitHub from your account (*Free*, *Pro*). A plan the app has no name for is shown as the service sends it.
 - **Screenshot**: the camera button at the bottom of a panel copies a picture of that panel to the clipboard and saves it as a PNG where your Mac saves screenshots (Screenshot app → Options → Save to; Desktop by default). Only the app's own panel is drawn, so no screen recording permission is needed. The first save into Downloads or Desktop may ask for access to that folder.
-- **Daily usage**: below the windows, a chart shows the last 7 days, one bar per day; ◀ ▶ step through earlier weeks.
-  - Claude Code and Codex: the share of the 7-day limit used each day. These services report only current percentages, so the app records the daily increase locally, starting when you install this version (about 120 days are kept). Days before that show as empty outlines.
+- **Daily usage**: below the windows, a chart shows the last 7 days, one bar per day. ◀ ▶ step through earlier weeks.
+  - Claude Code, Codex and Muse show the share of the 7-day limit used each day. These services report only current percentages, so the app records the daily increase locally, starting when you install this version (about 120 days are kept). Days before that show as empty outlines.
   - GitHub Actions: the share of the monthly allowance that private repositories used each day, from GitHub's official per-day billing data, so earlier days are available too (UTC dates).
 - **Contributions** (GitHub panel): your contribution graph in GitHub's style and colours, 13 weeks at a time; ◀ ▶ step back through the last year. It is the same calendar as your GitHub profile, private contributions included when your profile shows them. Hover a square for that day's count and date. Handy in a panel screenshot to share what you've been building.
 - Codex **limit resets** (reset credits): when you have any, the Codex panel shows how many are left and the earliest expiry. Optionally, a macOS notification tells you when a new one arrives (Settings → **Notify when a limit reset arrives**, off by default). Claude Code's data doesn't include this, so it's Codex only.
 - Windows your plan doesn't have (for example, plans without a 5-hour limit) are hidden automatically.
-- Values aren't guessed. After a reset time, Codex and GitHub show `—` until their next official value. Claude Code drops a window from its data once it resets and starts a new one with your next use, so its window shows full (100% remaining) until then.
+- Values aren't guessed. After a known reset time, Codex, Muse and GitHub show `—` until their next official value. Claude Code drops a window from its data once it resets and starts a new one with your next use, so its window shows full (100% remaining) until then.
 - Languages: English, 日本語, 繁體中文, 简体中文, 한국어, Français, Deutsch, ไทย, Português (Brasil), Bahasa Indonesia, Español, Русский and Tiếng Việt. Automatic picks the first supported macOS language (otherwise English; any Portuguese uses Brazilian Portuguese), or choose one in Settings.
 
 <img src="docs/images/settings.png" alt="Settings window" width="360">
@@ -75,6 +76,11 @@ curl -fsSL https://raw.githubusercontent.com/YusukeIt0/tsai-usage-bar/main/insta
 
 **Disconnect** or uninstall puts the previous setting back. Values update with each Claude Code response. If you aren't signed in to Claude Code, the app offers **Sign in to Claude Code in browser** (`claude auth login`).
 
+**Muse** (the personal assistant at [muse.ai](https://muse.ai/)) has a weekly allowance separate from Muse Code. In Settings, choose **Connect Muse** and sign in to your Meta account in the dedicated window. The window closes once the app reads the weekly gauge in Settings → General → Usage. If it stays open after sign-in, open that section in the window. Closing the window cancels setup.
+
+- The reader recognizes English and Japanese Muse settings. If the layout changes or the weekly gauge is missing, the app cannot update the value. A date without a time is shown as a date only. Extra tokens are shown separately when available.
+- Hiding Muse pauses reads. **Disconnect** removes the dedicated sign-in and Muse usage history from this Mac. An expired session hides the readings and stops automatic updates. Reconnecting starts a fresh history because the app does not collect an account identifier.
+
 **GitHub Actions**: Settings → **Connect GitHub**. The app shows a one-time code and copies it; click **Open GitHub**, paste the code and authorize the *TSAI UsageBar* GitHub App. The app connects as soon as you approve. Its only permission is reading your plan and billing usage ("Plan: read"); your contribution calendar needs no extra permission.
 
 - Standard runners on public repositories are free with no limit, so `M` shows the monthly included usage that private repositories consume (Free: 12 USD, Pro: 18 USD of compute; other plans show "—").
@@ -88,6 +94,7 @@ curl -fsSL https://raw.githubusercontent.com/YusukeIt0/tsai-usage-bar/main/insta
 |---|---|---|
 | Codex | Official `codex app-server`: `account/rateLimits/read` (`usedPercent`, `windowDurationMins`, `resetsAt`; reset credits from `rateLimitResetCredits`) | About every 3 minutes, every minute while its panel is open, right after a reset time, on wake and network recovery, and on ↻ |
 | Claude Code | Official `statusLine` JSON: `rate_limits.five_hour` / `seven_day` (`used_percentage`, `resets_at`) | Immediately whenever Claude Code updates its status line |
+| Muse | Visible plan and weekly gauge in the signed-in muse.ai settings, using a separate WebKit profile | Only after connecting. About every 15 minutes, when opening the panel if needed, after a known reset, on wake, network recovery and ↻ |
 | GitHub Actions | Official billing usage summary (`/users/{user}/settings/billing/usage/summary`, Actions) minus each public repository's usage; plan from `/user` | About hourly, when its panel opens (if older than 10 minutes), after wake, and on ↻. Daily chart: per-day summaries for the shown week only, when the panel shows it |
 | GitHub contributions | Official GraphQL API: `viewer.contributionsCollection.contributionCalendar` (a query: sent as POST, as GraphQL requires, but it only reads) | With each GitHub Actions read |
 
@@ -98,7 +105,8 @@ curl -fsSL https://raw.githubusercontent.com/YusukeIt0/tsai-usage-bar/main/insta
 
 ## Privacy
 
-- No servers of its own and no analytics. The app's own network requests are the daily update check against this repository's releases and, only if you connect GitHub, read-only GitHub API requests (your plan, public repository list, Actions usage and contribution calendar). Codex and Claude Code talk to their own services.
+- TSAI UsageBar has no server or analytics of its own. The app checks this repository for updates daily. Connecting GitHub adds read-only GitHub API requests for your plan, public repository list, Actions usage and contribution calendar. Codex and Claude Code talk to their own services.
+- Connecting Muse loads the official website in a separate WebKit profile. WebKit manages its cookies and site data. TSAI UsageBar does not import cookies from your browsers or read passwords, sign-in codes or chat messages. It reads the usage controls and saves only the plan, allowance, reset information, available extra token balance, update time and daily usage. The website may load and cache other content as part of normal browsing.
 - Stored locally in `~/Library/Application Support/TSAI UsageBar/`: limit percentages and reset times, the daily usage history, and, if you connect GitHub, your contribution calendar and its access token in a file readable only by your user (like the Codex CLI's login file). The Keychain isn't used because ad-hoc signed updates would make macOS ask for access again each time. Preferences are in the app's defaults.
 - Never stored or logged: Codex or Claude Code credentials, prompts, conversations, transcript paths, or session IDs. The app doesn't read the Keychain or call private endpoints.
 
@@ -117,7 +125,7 @@ CI runs the tests (the core logic, and each service's source with network calls 
 
 To check the real services by hand, `"dist/TSAI UsageBar.app/Contents/MacOS/TSAIUsageBar" --check-sources` reads each one once (the same read-only requests the app makes) and prints what it got. Set `TSAI_USAGEBAR_SUPPORT_DIR` to a scratch folder to keep its stored values away from your installed app.
 
-The README panel pictures come from `--capture-panel <claude|codex|github> <file.png>`: one panel in English and dark appearance, drawn the way the camera button draws it, from the values stored on this Mac. `TSAI_PREVIEW_MODE=used`, `TSAI_PREVIEW_BUDGET=10` and `TSAI_PREVIEW_HOVER=yyyy-MM-dd` (a hovered contribution square) adjust it.
+The README panel pictures come from `--capture-panel <claude|codex|muse|github> <file.png>`: one panel in English and dark appearance, drawn the way the camera button draws it, from the values stored on this Mac. `TSAI_PREVIEW_MODE=used`, `TSAI_PREVIEW_BUDGET=10` and `TSAI_PREVIEW_HOVER=yyyy-MM-dd` (a hovered contribution square) adjust it.
 
 ### Code layout
 

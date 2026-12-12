@@ -25,6 +25,23 @@ MainActor.assumeIsolated {
         print("\(LanguageCatalog.main.languages.count) languages in \(dir.path), \(problems.count) problems")
         exit(problems.isEmpty ? 0 : 1)
     }
+    // The uninstaller runs this before removing the app and its local files.
+    // Do not start usage sources or open a window.
+    if args.contains("--clear-muse-profile") {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.prohibited)
+        Task { @MainActor in
+            do {
+                try await MuseBrowser().clear()
+                exit(0)
+            } catch {
+                exit(1)
+            }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15) { exit(1) }
+        app.run()
+        exit(1)
+    }
     // Developer aid: reads every service once with the real clients.
     if args.contains("--check-sources") {
         exit(SourceCheck.run())

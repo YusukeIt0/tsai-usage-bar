@@ -6,12 +6,13 @@ import UsageCore
 /// Coordinates the services' sources. It decides which services are active, forwards
 /// app-wide events (panel, sleep and wake, clock, network) to every source, and keeps a
 /// display clock that advances only when something visible can change. How each service
-/// is read lives in its source (`ClaudeSource`, `CodexSource`, `GitHubSource`).
+/// is read lives in its source (`ClaudeSource`, `CodexSource`, `MuseSource`, `GitHubSource`).
 @MainActor
 final class UsageModel: ObservableObject {
     let paths: AppPaths
     let claude: ClaudeSource
     let codex: CodexSource
+    let muse: MuseSource
     let github: GitHubSource
     /// In `Provider.allCases` order.
     let sources: [any UsageSource]
@@ -30,12 +31,14 @@ final class UsageModel: ObservableObject {
     private var observers: [NSObjectProtocol] = []
     private var cancellables: Set<AnyCancellable> = []
 
-    init(paths: AppPaths = AppPaths(), claude: ClaudeSource? = nil, codex: CodexSource? = nil, github: GitHubSource? = nil) {
+    init(paths: AppPaths = AppPaths(), claude: ClaudeSource? = nil, codex: CodexSource? = nil,
+         muse: MuseSource? = nil, github: GitHubSource? = nil) {
         self.paths = paths
         self.claude = claude ?? ClaudeSource(paths: paths)
         self.codex = codex ?? CodexSource(paths: paths)
+        self.muse = muse ?? MuseSource(paths: paths)
         self.github = github ?? GitHubSource(paths: paths)
-        sources = [self.claude, self.codex, self.github]
+        sources = [self.claude, self.codex, self.muse, self.github]
         for source in sources {
             // Views observe the model; a change in any source re-renders them.
             source.objectWillChange
@@ -50,6 +53,7 @@ final class UsageModel: ObservableObject {
         switch provider {
         case .claude: return claude
         case .codex: return codex
+        case .muse: return muse
         case .github: return github
         }
     }
