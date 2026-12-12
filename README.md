@@ -11,7 +11,7 @@ A lightweight macOS menu bar app that shows how much of your **Claude Code**, **
   <img src="docs/images/popover-claude.png" alt="Claude Code panel with 5-hour and 7-day bars and reset times" width="280">
   <img src="docs/images/popover-codex.png" alt="Codex panel" width="280">
   <img src="docs/images/popover-muse.png" alt="Muse panel with the weekly allowance, reset date, separate extra tokens and daily chart" width="280">
-  <img src="docs/images/popover-github.png" alt="GitHub Actions panel: a free-plus-budget bar split into blue (free) and orange (budget), the budget on its own, the amount spent, a Set budget on GitHub button, the daily chart, and a 13-week contribution graph with a hover bubble reading 69 contributions on November 19" width="280">
+  <img src="docs/images/popover-github.png" alt="GitHub Actions panel: a free-plus-budget bar split into blue (free) and orange (budget), the budget on its own, the amount spent, a Set budget on GitHub button, the daily chart, monthly pull request figures (merged per month as bars, then merged, revert rate, closed unmerged and lead time for December), and a 13-week contribution graph with a hover bubble reading 153 contributions on December 5" width="280">
 </p>
 
 <sub>The icon examples, Muse panel, Claude Code and Codex daily bars and $10 GitHub budget use sample values.</sub>
