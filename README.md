@@ -1,6 +1,6 @@
 # <img src="Resources/icon/AppIcon-1024.png" alt="" width="40" align="top"> TSAI UsageBar
 
-A lightweight macOS menu bar app that shows how much of your **Claude Code**, **Codex** and **Muse** usage limits is left and when they reset, plus your **GitHub Actions** free usage for private repositories.
+A lightweight macOS menu bar app that shows how much of your **Claude Code**, **Codex** and **Muse** usage limits is left and when they reset, plus your **GitHub Actions** free usage for private repositories and your monthly pull request figures.
 
 <p>
   <img src="docs/images/icons-light.png" alt="Menu bar icons on a light menu bar" width="640"><br>
@@ -11,7 +11,7 @@ A lightweight macOS menu bar app that shows how much of your **Claude Code**, **
   <img src="docs/images/popover-claude.png" alt="Claude Code panel with 5-hour and 7-day bars and reset times" width="280">
   <img src="docs/images/popover-codex.png" alt="Codex panel" width="280">
   <img src="docs/images/popover-muse.png" alt="Muse panel with the weekly allowance, reset date, separate extra tokens and daily chart" width="280">
-  <img src="docs/images/popover-github.png" alt="GitHub Actions panel: a free-plus-budget bar split into blue (free) and orange (budget), the budget on its own, the amount spent, a Set budget on GitHub button, the daily chart, and a 13-week contribution graph with a hover bubble reading 69 contributions on November 19" width="280">
+  <img src="docs/images/popover-github.png" alt="GitHub Actions panel: a free-plus-budget bar split into blue (free) and orange (budget), the budget on its own, the amount spent, a Set budget on GitHub button, the daily chart, monthly pull request figures (merged per month as bars, then merged, revert rate, closed unmerged and lead time for December), and a 13-week contribution graph with a hover bubble reading 153 contributions on December 5" width="280">
 </p>
 
 <sub>The icon examples, Muse panel, Claude Code and Codex daily bars and $10 GitHub budget use sample values.</sub>
@@ -37,6 +37,13 @@ A lightweight macOS menu bar app that shows how much of your **Claude Code**, **
   - Claude Code, Codex and Muse show the share of the 7-day limit used each day. These services report only current percentages, so the app records the daily increase locally, starting when you install this version (about 120 days are kept). Days before that show as empty outlines.
   - GitHub Actions: the share of the monthly allowance that private repositories used each day, from GitHub's official per-day billing data, so earlier days are available too (UTC dates).
 - **Contributions** (GitHub panel): your contribution graph in GitHub's style and colours, 13 weeks at a time; ◀ ▶ step back through the last year. It is the same calendar as your GitHub profile, private contributions included when your profile shows them. Hover a square for that day's count and date. Handy in a panel screenshot to share what you've been building.
+- **Pull requests** (GitHub panel): pull requests you opened, for the last six months in your Mac's time zone. Bars show how many were merged each month; click one to see that month's figures:
+  - **Merged**, and how many you opened that month.
+  - **Revert rate**: reverts that landed that month per merged pull request. A revert is a merged pull request whose title starts with "Revert" (as GitHub's Revert button names it), or a "This reverts commit" commit pushed straight to a default branch without a pull request. A revert commit inside a pull request is not counted: it may undo work of that same pull request before it was merged.
+  - **Closed unmerged**: pull requests opened that month that were closed without merging, per pull request opened. They are not reverts.
+  - **Lead time**: the median time from opening to merging for the pull requests merged that month, and how long until half and 90% were merged.
+  - Public repositories are counted from the start. To include private repositories, click **Include private repositories…** and choose them on GitHub (see Connect). In private repositories only revert pull requests count as reverts, because finding revert commits there would need permission to read your code.
+- A panel taller than the screen scrolls between its title and its buttons.
 - Codex **limit resets** (reset credits): when you have any, the Codex panel shows how many are left and the earliest expiry. Optionally, a macOS notification tells you when a new one arrives (Settings → **Notify when a limit reset arrives**, off by default). Claude Code's data doesn't include this, so it's Codex only.
 - Windows your plan doesn't have (for example, plans without a 5-hour limit) are hidden automatically.
 - Values aren't guessed. After a known reset time, Codex, Muse and GitHub show `—` until their next official value. Claude Code drops a window from its data once it resets and starts a new one with your next use, so its window shows full (100% remaining) until then.
@@ -81,8 +88,9 @@ curl -fsSL https://raw.githubusercontent.com/YusukeIt0/tsai-usage-bar/main/insta
 - The reader recognizes English and Japanese Muse settings. If the layout changes or the weekly gauge is missing, the app cannot update the value. A date without a time is shown as a date only. Extra tokens are shown separately when available.
 - Hiding Muse pauses reads. **Disconnect** removes the dedicated sign-in and Muse usage history from this Mac. An expired session hides the readings and stops automatic updates. Reconnecting starts a fresh history because the app does not collect an account identifier.
 
-**GitHub Actions**: Settings → **Connect GitHub**. The app shows a one-time code and copies it; click **Open GitHub**, paste the code and authorize the *TSAI UsageBar* GitHub App. The app connects as soon as you approve. Its only permission is reading your plan and billing usage ("Plan: read"); your contribution calendar needs no extra permission.
+**GitHub Actions**: Settings → **Connect GitHub**. The app shows a one-time code and copies it; click **Open GitHub**, paste the code and authorize the *TSAI UsageBar* GitHub App. The app connects as soon as you approve. Connecting asks only for reading your plan and billing usage ("Plan: read"); your contribution calendar and pull requests in public repositories need no extra permission.
 
+- **Private repositories in Pull requests (optional):** **Include private repositories…** in the GitHub panel opens GitHub to install the *TSAI UsageBar* app on your account. Choose **All repositories** or only the ones to count. This adds "Pull requests: read" for those repositories only, not access to their files. The app reads only your pull requests' titles and dates and never writes, though GitHub's permission also covers pull request comments and diffs. If you connected before this option existed, GitHub asks you to accept the new permission on the installation page. **Change…** opens the installation's settings to choose other repositories or uninstall it; the panel reads again the next time you open it. Organisation repositories are not included.
 - Standard runners on public repositories are free with no limit, so `M` shows the monthly included usage that private repositories consume (Free: 12 USD, Pro: 18 USD of compute; other plans show "—").
 - It resets at 00:00 UTC on the 1st. GitHub's totals can lag by a few hours.
 - **Budget (optional):** if you set an Actions budget on GitHub, enter the same amount under **Monthly Actions budget** in Settings (GitHub has no public API for personal budgets). `M` then measures against the free usage plus the budget, which is how much is left before Actions stops. In the panel, that bar is split by colour, blue for free usage and orange for budget, so you can see the mix without reading numbers. Below it, the budget on its own (remaining or used, orange) and the amount spent against it this month, which is GitHub's own billed figure. **Set budget on GitHub** in the panel opens GitHub's *Budgets and alerts* page.
@@ -97,6 +105,7 @@ curl -fsSL https://raw.githubusercontent.com/YusukeIt0/tsai-usage-bar/main/insta
 | Muse | Visible plan and weekly gauge in the signed-in muse.ai settings, using a separate WebKit profile | Only after connecting. About every 15 minutes, when opening the panel if needed, after a known reset, on wake, network recovery and ↻ |
 | GitHub Actions | Official billing usage summary (`/users/{user}/settings/billing/usage/summary`, Actions) minus each public repository's usage; plan from `/user` | About hourly, when its panel opens (if older than 10 minutes), after wake, and on ↻. Daily chart: per-day summaries for the shown week only, when the panel shows it |
 | GitHub contributions | Official GraphQL API: `viewer.contributionsCollection.contributionCalendar` (a query: sent as POST, as GraphQL requires, but it only reads) | With each GitHub Actions read |
+| GitHub pull requests | Official GraphQL search (`is:pr author:<you>`, by month: opened, closed unmerged, merged with their dates and titles), REST commit search for "This reverts commit" and each found commit's pull requests, and `/user/installations` for whether private repositories are included | With each GitHub Actions read |
 
 - Codex windows are matched by duration (300 min = H, 10080 min = W). Other buckets or durations are never substituted.
 - Each Codex query starts `codex app-server`, reads, and stops it. Only read requests are sent: no sessions, model runs, purchases, or reset-credit use.
@@ -105,9 +114,9 @@ curl -fsSL https://raw.githubusercontent.com/YusukeIt0/tsai-usage-bar/main/insta
 
 ## Privacy
 
-- TSAI UsageBar has no server or analytics of its own. The app checks this repository for updates daily. Connecting GitHub adds read-only GitHub API requests for your plan, public repository list, Actions usage and contribution calendar. Codex and Claude Code talk to their own services.
+- TSAI UsageBar has no server or analytics of its own. The app checks this repository for updates daily. Connecting GitHub adds read-only GitHub API requests for your plan, public repository list, Actions usage, contribution calendar and your pull requests. Codex and Claude Code talk to their own services.
 - Connecting Muse loads the official website in a separate WebKit profile. WebKit manages its cookies and site data. TSAI UsageBar does not import cookies from your browsers or read passwords, sign-in codes or chat messages. It reads the usage controls and saves only the plan, allowance, reset information, available extra token balance, update time and daily usage. The website may load and cache other content as part of normal browsing.
-- Stored locally in `~/Library/Application Support/TSAI UsageBar/`: limit percentages and reset times, the daily usage history, and, if you connect GitHub, your contribution calendar and its access token in a file readable only by your user (like the Codex CLI's login file). The Keychain isn't used because ad-hoc signed updates would make macOS ask for access again each time. Preferences are in the app's defaults.
+- Stored locally in `~/Library/Application Support/TSAI UsageBar/`: limit percentages and reset times, the daily usage history, and, if you connect GitHub, your contribution calendar, monthly pull request figures (counts and lead times only, no titles) and its access token in a file readable only by your user (like the Codex CLI's login file). The Keychain isn't used because ad-hoc signed updates would make macOS ask for access again each time. Preferences are in the app's defaults.
 - Never stored or logged: Codex or Claude Code credentials, prompts, conversations, transcript paths, or session IDs. The app doesn't read the Keychain or call private endpoints.
 
 ## Build from source

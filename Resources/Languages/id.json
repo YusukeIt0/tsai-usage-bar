@@ -120,6 +120,25 @@
     "contributionsLess": "Sedikit",
     "contributionsMore": "Banyak",
     "earlier": "Sebelumnya",
-    "later": "Berikutnya"
+    "later": "Berikutnya",
+    "prTitle": "Pull request",
+    "prMergedPerMonth": "Pull request yang di-merge per bulan",
+    "prMerged": "Di-merge",
+    "prOpened": "{count} dibuka",
+    "prRevertRate": "Tingkat revert",
+    "prClosedUnmerged": "Ditutup tanpa merge",
+    "prOfCount": "{part} dari {total}",
+    "prLeadTime": "Lead time",
+    "prMedian": "median",
+    "prLeadRange": "Separuh dalam {half} · 90% dalam {p90}",
+    "prPublicOnly": "Hanya repo publik",
+    "prIncludePrivate": "Sertakan repo privat…",
+    "prPrivateIncluded": "Repo privat yang Anda pilih disertakan",
+    "prChangeRepositories": "Ubah…",
+    "prNote": "Pull request yang Anda buka. Lead time dihitung dari dibuka sampai di-merge.",
+    "prPrivateRevertNote": "Di repo privat, hanya pull request revert yang dihitung sebagai revert.",
+    "prMonthSoFar": "{month} (sejauh ini)",
+    "prNoPullRequests": "Tidak ada pull request",
+    "prBarLabel": "{month}: {count} di-merge"
   }
 }

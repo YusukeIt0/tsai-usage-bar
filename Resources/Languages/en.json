@@ -119,6 +119,25 @@
     "contributionsLess": "Less",
     "contributionsMore": "More",
     "earlier": "Earlier",
-    "later": "Later"
+    "later": "Later",
+    "prTitle": "Pull requests",
+    "prMergedPerMonth": "Merged pull requests per month",
+    "prMerged": "Merged",
+    "prOpened": "{count} opened",
+    "prRevertRate": "Revert rate",
+    "prClosedUnmerged": "Closed unmerged",
+    "prOfCount": "{part} of {total}",
+    "prLeadTime": "Lead time",
+    "prMedian": "median",
+    "prLeadRange": "Half within {half} · 90% within {p90}",
+    "prPublicOnly": "Public repositories only",
+    "prIncludePrivate": "Include private repositories…",
+    "prPrivateIncluded": "Private repositories you chose are included",
+    "prChangeRepositories": "Change…",
+    "prNote": "Pull requests you opened. Lead time runs from opening to merging.",
+    "prPrivateRevertNote": "In private repositories only revert pull requests count as reverts.",
+    "prMonthSoFar": "{month} (so far)",
+    "prNoPullRequests": "No pull requests",
+    "prBarLabel": "{month}: {count} merged"
   }
 }

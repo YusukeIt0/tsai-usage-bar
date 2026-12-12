@@ -2,13 +2,14 @@ import AppKit
 import UsageCore
 
 /// GitHub Actions: this month's included usage for private repositories, read about hourly
-/// from GitHub's billing summary, plus per-day usage for the chart and the account's
-/// contribution calendar, read together with the usage.
+/// from GitHub's billing summary, plus per-day usage for the chart, and the account's
+/// contribution calendar and pull request figures, read together with the usage.
 @MainActor
 final class GitHubSource: ObservableObject, UsageSource {
     typealias UsageReader = @Sendable () async -> Result<ProviderSnapshot, ProviderError>
     typealias DailyReader = @Sendable ([String]) async -> Result<GitHubDailyClient.Result, ProviderError>
     typealias ContributionsReader = @Sendable () async -> Result<ContributionCalendar, ProviderError>
+    typealias PullRequestsReader = @Sendable () async -> Result<PullRequestStats, ProviderError>
     typealias DeviceFlowStarter = @Sendable () async throws -> GitHubAuth.DeviceCode
     typealias ApprovalWaiter = @Sendable (GitHubAuth.DeviceCode) async throws -> GitHubAuth.Tokens
 
@@ -29,6 +30,9 @@ final class GitHubSource: ObservableObject, UsageSource {
     /// The last contribution calendar read; kept when a later read fails.
     @Published private(set) var contributions: ContributionCalendar?
     @Published private(set) var contributionsFailed = false
+    /// The last pull request figures read; kept when a later read fails.
+    @Published private(set) var pullRequests: PullRequestStats?
+    @Published private(set) var pullRequestsFailed = false
     /// Monthly Actions budget from Settings; changes the percent without reading again.
     @Published var budgetUSD: Double? {
         didSet {
@@ -43,6 +47,9 @@ final class GitHubSource: ObservableObject, UsageSource {
     private let readUsage: UsageReader
     private let readDays: DailyReader
     private let readContributions: ContributionsReader
+    private let readPullRequests: PullRequestsReader
+    /// Set after GitHub was opened to choose repositories, so the next panel opening reads again.
+    private var recheckOnPanelOpen = false
     private let hasToken: () -> Bool
     private let forgetToken: () -> Void
     private let policy = GitHubFetchPolicy()
@@ -62,6 +69,7 @@ final class GitHubSource: ObservableObject, UsageSource {
          readUsage: @escaping UsageReader = { await GitHubClient.readUsage() },
          readDays: @escaping DailyReader = { await GitHubDailyClient.read(days: $0) },
          readContributions: @escaping ContributionsReader = { await GitHubContributionsClient.read() },
+         readPullRequests: @escaping PullRequestsReader = { await GitHubPullRequestsClient.read() },
          hasToken: @escaping () -> Bool = { GitHubAuth.load() != nil },
          forgetToken: @escaping () -> Void = { GitHubAuth.remove() },
          login: String? = GitHubAuth.load()?.login,
@@ -76,6 +84,7 @@ final class GitHubSource: ObservableObject, UsageSource {
         self.readUsage = readUsage
         self.readDays = readDays
         self.readContributions = readContributions
+        self.readPullRequests = readPullRequests
         self.hasToken = hasToken
         self.forgetToken = forgetToken
         self.login = login
@@ -85,6 +94,7 @@ final class GitHubSource: ObservableObject, UsageSource {
         self.openURL = openURL
         daily = GitHubDailyStore.load(paths: paths)
         contributions = login == nil ? nil : ContributionStore.load(paths: paths)
+        pullRequests = login == nil ? nil : PullRequestStore.load(paths: paths)
         status.snapshot = SnapshotStore.load(paths.snapshotURL(.github))
     }
 
@@ -110,7 +120,12 @@ final class GitHubSource: ObservableObject, UsageSource {
 
     func panelDidOpen(showing: Provider) {
         guard showing == .github else { return }
-        if policy.shouldFetchOnPanelOpen(now: Date(), lastAttempt: status.lastAttempt) { refresh(force: true) }
+        if recheckOnPanelOpen {
+            recheckOnPanelOpen = false
+            refresh(force: true)
+        } else if policy.shouldFetchOnPanelOpen(now: Date(), lastAttempt: status.lastAttempt) {
+            refresh(force: true)
+        }
     }
 
     func willSleep() { sleeping = true }
@@ -138,8 +153,10 @@ final class GitHubSource: ObservableObject, UsageSource {
         timer?.invalidate()
         let readUsage = readUsage
         let readContributions = readContributions
+        let readPullRequests = readPullRequests
         Task {
             async let calendar = readContributions()
+            async let pulls = readPullRequests()
             let result = await readUsage()
             switch await calendar {
             case .success(let c):
@@ -149,6 +166,15 @@ final class GitHubSource: ObservableObject, UsageSource {
                 try? ContributionStore.save(c, paths: self.paths)
             case .failure:
                 self.contributionsFailed = true
+            }
+            switch await pulls {
+            case .success(let p):
+                self.pullRequests = p
+                self.pullRequestsFailed = false
+                try? self.paths.ensureDirectory()
+                try? PullRequestStore.save(p, paths: self.paths)
+            case .failure:
+                self.pullRequestsFailed = true
             }
             switch result {
             case .success(let snap):
@@ -194,6 +220,16 @@ final class GitHubSource: ObservableObject, UsageSource {
                 self.dailyFailed = true
             }
         }
+    }
+
+    // MARK: Pull requests
+
+    /// Opens GitHub to install the app on chosen repositories (first time) or to change them.
+    /// The figures are read again the next time the GitHub panel opens.
+    func choosePrivateRepositories() {
+        let url = pullRequests?.installationID.map(GitHubPullRequestsClient.installationURL) ?? GitHubPullRequestsClient.installURL
+        recheckOnPanelOpen = true
+        openURL(url)
     }
 
     // MARK: Connection
@@ -263,6 +299,8 @@ final class GitHubSource: ObservableObject, UsageSource {
         GitHubDailyStore.remove(paths: paths)
         contributions = nil
         ContributionStore.remove(paths: paths)
+        pullRequests = nil
+        PullRequestStore.remove(paths: paths)
         try? FileManager.default.removeItem(at: paths.snapshotURL(.github))
     }
 }

@@ -120,6 +120,25 @@
     "contributionsLess": "Ít",
     "contributionsMore": "Nhiều",
     "earlier": "Trước",
-    "later": "Sau"
+    "later": "Sau",
+    "prTitle": "Pull request",
+    "prMergedPerMonth": "Pull request đã merge mỗi tháng",
+    "prMerged": "Đã merge",
+    "prOpened": "Đã mở {count}",
+    "prRevertRate": "Tỷ lệ revert",
+    "prClosedUnmerged": "Đóng mà không merge",
+    "prOfCount": "{part}/{total}",
+    "prLeadTime": "Lead time",
+    "prMedian": "trung vị",
+    "prLeadRange": "Một nửa trong {half} · 90% trong {p90}",
+    "prPublicOnly": "Chỉ repo công khai",
+    "prIncludePrivate": "Bao gồm repo riêng tư…",
+    "prPrivateIncluded": "Đã bao gồm các repo riêng tư bạn chọn",
+    "prChangeRepositories": "Thay đổi…",
+    "prNote": "Pull request do bạn mở. Lead time tính từ lúc mở đến lúc merge.",
+    "prPrivateRevertNote": "Ở repo riêng tư, chỉ pull request revert được tính là revert.",
+    "prMonthSoFar": "{month} (đến nay)",
+    "prNoPullRequests": "Không có pull request",
+    "prBarLabel": "{month}: đã merge {count}"
   }
 }

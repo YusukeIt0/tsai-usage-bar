@@ -119,6 +119,25 @@
     "contributionsLess": "적음",
     "contributionsMore": "많음",
     "earlier": "이전 기간",
-    "later": "다음 기간"
+    "later": "다음 기간",
+    "prTitle": "풀 리퀘스트",
+    "prMergedPerMonth": "월별 병합된 풀 리퀘스트",
+    "prMerged": "병합",
+    "prOpened": "{count}개 생성",
+    "prRevertRate": "되돌림 비율",
+    "prClosedUnmerged": "병합 없이 닫힘",
+    "prOfCount": "{total}개 중 {part}개",
+    "prLeadTime": "리드 타임",
+    "prMedian": "중앙값",
+    "prLeadRange": "절반이 {half} 이내 · 90%가 {p90} 이내",
+    "prPublicOnly": "공개 저장소만",
+    "prIncludePrivate": "비공개 저장소도 포함…",
+    "prPrivateIncluded": "선택한 비공개 저장소가 포함됨",
+    "prChangeRepositories": "변경…",
+    "prNote": "내가 만든 풀 리퀘스트. 리드 타임은 생성부터 병합까지입니다.",
+    "prPrivateRevertNote": "비공개 저장소에서는 되돌리기 풀 리퀘스트만 되돌림으로 셉니다.",
+    "prMonthSoFar": "{month} (진행 중)",
+    "prNoPullRequests": "풀 리퀘스트 없음",
+    "prBarLabel": "{month}: {count}개 병합"
   }
 }

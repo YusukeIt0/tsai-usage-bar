@@ -119,6 +119,25 @@
     "contributionsLess": "Меньше",
     "contributionsMore": "Больше",
     "earlier": "Раньше",
-    "later": "Позже"
+    "later": "Позже",
+    "prTitle": "Пул-реквесты",
+    "prMergedPerMonth": "Слитые пул-реквесты по месяцам",
+    "prMerged": "Слито",
+    "prOpened": "Открыто: {count}",
+    "prRevertRate": "Доля откатов",
+    "prClosedUnmerged": "Закрыто без слияния",
+    "prOfCount": "{part} из {total}",
+    "prLeadTime": "Время до слияния",
+    "prMedian": "медиана",
+    "prLeadRange": "Половина за {half} · 90% за {p90}",
+    "prPublicOnly": "Только публичные репозитории",
+    "prIncludePrivate": "Включить частные репозитории…",
+    "prPrivateIncluded": "Выбранные частные репозитории учтены",
+    "prChangeRepositories": "Изменить…",
+    "prNote": "Пул-реквесты, открытые вами. Время считается от открытия до слияния.",
+    "prPrivateRevertNote": "В частных репозиториях откатами считаются только пул-реквесты отката.",
+    "prMonthSoFar": "{month} (пока)",
+    "prNoPullRequests": "Нет пул-реквестов",
+    "prBarLabel": "{month}: слито {count}"
   }
 }

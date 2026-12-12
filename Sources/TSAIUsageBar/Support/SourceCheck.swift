@@ -32,6 +32,16 @@ enum SourceCheck {
             let plan = PlanName.display(source.provider, rawPlan).map { "plan \($0) (\(rawPlan ?? ""))" } ?? "no plan"
             print("\(source.provider.displayName): \(state); \(plan); \(windows); \(fetched)")
         }
+        if let p = model.github.pullRequests {
+            let scope = p.includesPrivate ? "private included" : "public only"
+            print("GitHub pull requests (\(scope)\(model.github.pullRequestsFailed ? ", last read failed" : "")):")
+            for m in p.months {
+                let lead = m.medianLeadTime.map { "median \(Int($0 / 60)) min, 90% \(Int((m.p90LeadTime ?? $0) / 60)) min" } ?? "no lead time"
+                print("  \(m.month): merged \(m.merged), reverts \(m.reverts), opened \(m.opened), closed unmerged \(m.closedUnmerged); \(lead)")
+            }
+        } else if model.github.pullRequestsFailed {
+            print("GitHub pull requests: read failed")
+        }
         return model.sources.contains(where: { $0.status.isFetching }) ? 1 : 0
     }
 }

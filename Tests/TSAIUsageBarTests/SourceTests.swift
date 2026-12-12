@@ -149,19 +149,28 @@ final class GitHubSourceTests: SourceTestCase {
     nonisolated static let calendar = ContributionCalendar(
         weeks: [[ContributionDay(date: "2026-11-22", count: 3, level: 2, weekday: 0)]], totalContributions: 3,
         fetchedAt: Date(timeIntervalSince1970: 1_795_000_000))
+    nonisolated static let pulls = PullRequestStats(
+        months: [PullRequestMonth(month: "2026-11", opened: 290, closedUnmerged: 4, merged: 285, reverts: 0,
+                                  medianLeadTime: 780, p90LeadTime: 5_280)],
+        includesPrivate: false, installationID: nil, fetchedAt: Date(timeIntervalSince1970: 1_795_000_000))
 
     func make(token: Bool = true, usage: [Result<ProviderSnapshot, ProviderError>] = [],
               reads: Shared<Int> = Shared(0), forgotten: Shared<Bool> = Shared(false),
-              contributions: [Result<ContributionCalendar, ProviderError>] = [.success(calendar)]) -> GitHubSource {
+              contributions: [Result<ContributionCalendar, ProviderError>] = [.success(calendar)],
+              pullRequests: [Result<PullRequestStats, ProviderError>] = [.success(pulls)],
+              opened: Shared<[URL]> = Shared([])) -> GitHubSource {
         let queue = Shared(usage)
         let calendars = Shared(contributions)
+        let pullQueue = Shared(pullRequests)
         return GitHubSource(paths: paths,
                             readUsage: { reads.value += 1; return queue.value.removeFirst() },
                             readDays: { keys in .success(.init(amounts: Dictionary(uniqueKeysWithValues: keys.map { ($0, 0.3) }), included: 18)) },
                             readContributions: { calendars.value.count > 1 ? calendars.value.removeFirst() : calendars.value[0] },
+                            readPullRequests: { pullQueue.value.count > 1 ? pullQueue.value.removeFirst() : pullQueue.value[0] },
                             hasToken: { token },
                             forgetToken: { forgotten.value = true },
-                            login: token ? "someone" : nil)
+                            login: token ? "someone" : nil,
+                            openURL: { opened.value.append($0) })
     }
 
     func testNotConnectedDoesNotRead() async {
@@ -218,6 +227,38 @@ final class GitHubSourceTests: SourceTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: GitHubDailyStore.url(paths: paths).path))
         XCTAssertNil(github.contributions)
         XCTAssertFalse(FileManager.default.fileExists(atPath: ContributionStore.url(paths: paths).path))
+        XCTAssertNil(github.pullRequests)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: PullRequestStore.url(paths: paths).path))
+    }
+
+    func testPullRequestsAreReadWithUsageStoredAndKeptOnFailure() async {
+        let github = make(usage: [.success(snapshot(used: 10)), .success(snapshot(used: 20))],
+                          pullRequests: [.success(Self.pulls), .failure(.failed(nil))])
+        await whenUpdated(github) { github.refreshNow() }
+        XCTAssertEqual(github.pullRequests, Self.pulls)
+        XCTAssertEqual(PullRequestStore.load(paths: paths), Self.pulls)
+        await whenUpdated(github) { github.refreshNow() }
+        XCTAssertEqual(github.pullRequests, Self.pulls, "a failed read keeps the last figures")
+        XCTAssertTrue(github.pullRequestsFailed)
+        XCTAssertEqual(make().pullRequests, Self.pulls, "shown at once on the next launch")
+    }
+
+    func testChoosingRepositoriesOpensGitHubAndReadsAgainWhenThePanelOpens() async {
+        var installed = Self.pulls
+        installed.includesPrivate = true
+        installed.installationID = 42
+        let reads = Shared(0)
+        let opened = Shared<[URL]>([])
+        let github = make(usage: [.success(snapshot(used: 10)), .success(snapshot(used: 10)), .success(snapshot(used: 10))],
+                          reads: reads, pullRequests: [.success(Self.pulls), .success(installed)], opened: opened)
+        await whenUpdated(github) { github.refreshNow() }
+        github.choosePrivateRepositories()
+        XCTAssertEqual(opened.value, [GitHubPullRequestsClient.installURL])
+        await whenUpdated(github) { github.panelDidOpen(showing: .github) }
+        XCTAssertEqual(reads.value, 2, "read again on the next panel opening, though the last read was just now")
+        XCTAssertEqual(github.pullRequests?.includesPrivate, true)
+        github.choosePrivateRepositories()
+        XCTAssertEqual(opened.value.last, URL(string: "https://github.com/settings/installations/42"), "an installation opens its settings")
     }
 
     func testContributionsAreReadWithUsageStoredAndKeptOnFailure() async {
@@ -280,6 +321,7 @@ final class UsageModelTests: SourceTestCase {
         }
         let github = GitHubSource(paths: paths, readUsage: { .failure(.failed(nil)) }, readDays: { _ in .failure(.failed(nil)) },
                                   readContributions: { .failure(.notSignedIn) },
+                                  readPullRequests: { .failure(.notSignedIn) },
                                   hasToken: { false }, forgetToken: {}, login: nil)
         let model = UsageModel(paths: paths, codex: codex, github: github)
         var arrived: [Provider] = []
