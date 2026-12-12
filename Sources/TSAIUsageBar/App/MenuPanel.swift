@@ -36,10 +36,11 @@ final class MenuPanel {
     }
 
     /// Developer aid (`--capture-panel`): the panel in dark appearance near the top left of the
-    /// main screen, without a menu bar item, so `snapshotPNG` can draw it.
+    /// sharpest screen (Retina when one is connected), without a menu bar item, so
+    /// `snapshotPNG` can draw it at that screen's scale.
     func showDetached<V: View>(_ view: V) {
         close()
-        screen = NSScreen.main
+        screen = NSScreen.screens.max { $0.backingScaleFactor < $1.backingScaleFactor } ?? NSScreen.main
         let visible = screen?.visibleFrame ?? .zero
         anchorTop = visible.maxY - 4
         anchorX = visible.minX + 8
