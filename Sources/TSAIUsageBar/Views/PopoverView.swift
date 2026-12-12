@@ -32,6 +32,7 @@ struct PopoverView: View {
             switch provider {
             case .claude: ClaudePanel(source: model.claude, settings: settings, now: model.now, openSettings: openSettings)
             case .codex: CodexPanel(source: model.codex, settings: settings, now: model.now)
+            case .muse: MusePanel(source: model.muse, settings: settings, now: model.now, openSettings: openSettings)
             case .github: GitHubPanel(source: model.github, settings: settings, now: model.now, openSettings: openSettings)
             }
 
@@ -68,7 +69,7 @@ struct PopoverView: View {
             Button { model.manualRefresh(provider) } label: { Image(systemName: "arrow.clockwise") }
                 .buttonStyle(.borderless)
                 .help(s.refresh)
-                .disabled(status.isFetching)
+                .disabled(status.isFetching || (provider == .muse && !model.muse.connected))
             Button { takeScreenshot() } label: { Image(systemName: screenshotIcon) }
                 .buttonStyle(.borderless)
                 .help(s.screenshot)

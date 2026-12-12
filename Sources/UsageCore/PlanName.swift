@@ -33,6 +33,7 @@ public enum PlanName {
         switch provider {
         case .claude: names = claude
         case .codex: names = codex
+        case .muse: return raw
         case .github: names = github
         }
         return names[raw.lowercased()] ?? raw

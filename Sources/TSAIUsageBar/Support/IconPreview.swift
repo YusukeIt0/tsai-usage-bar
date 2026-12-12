@@ -8,7 +8,10 @@ enum IconPreview {
     static func run(outputDir: String) {
         // Each service with its own letters, as in the menu bar.
         func labels(_ p: Provider) -> [(String, Int?)] {
-            p == .github
+            if p == .muse {
+                return [100, 75, 42, 18, 5, 0].map { (n: Int) in ("W\(n)%", n) } + [("W—", nil)]
+            }
+            return p == .github
                 ? [("M100%", 100), ("M75%", 75), ("M42%", 42), ("M18%", 18), ("M5%", 5), ("M0%", 0), ("M—", nil)]
                 : [("H100%", 100), ("H75%", 75), ("W42%", 42), ("H18%", 18), ("W5%", 5), ("H0%", 0), ("H—", nil)]
         }

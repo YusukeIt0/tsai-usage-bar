@@ -13,6 +13,7 @@ enum SourceCheck {
         model.claude.reload()
         model.codex.refresh(force: true)
         model.github.refresh(force: true)
+        if model.muse.connected { model.muse.refreshNow() }
         var authRead = false
         Task { await model.claude.refreshAuth(); authRead = true }
         let deadline = Date().addingTimeInterval(45)
