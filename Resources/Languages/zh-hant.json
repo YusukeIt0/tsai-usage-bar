@@ -122,6 +122,25 @@
     "contributionsLess": "少",
     "contributionsMore": "多",
     "earlier": "較早",
-    "later": "較晚"
+    "later": "較晚",
+    "prTitle": "提取要求",
+    "prMergedPerMonth": "每月合併的提取要求",
+    "prMerged": "已合併",
+    "prOpened": "建立 {count} 個",
+    "prRevertRate": "還原率",
+    "prClosedUnmerged": "未合併即關閉",
+    "prOfCount": "{part} / {total}",
+    "prLeadTime": "前置時間",
+    "prMedian": "中位數",
+    "prLeadRange": "一半在 {half} 內 · 90% 在 {p90} 內",
+    "prPublicOnly": "僅公開存放庫",
+    "prIncludePrivate": "包含私人存放庫…",
+    "prPrivateIncluded": "已包含你選擇的私人存放庫",
+    "prChangeRepositories": "變更…",
+    "prNote": "你建立的提取要求。前置時間從建立算到合併。",
+    "prPrivateRevertNote": "在私人存放庫中，只有還原的提取要求算作還原。",
+    "prMonthSoFar": "{month}（截至目前）",
+    "prNoPullRequests": "沒有提取要求",
+    "prBarLabel": "{month}：合併 {count} 個"
   }
 }

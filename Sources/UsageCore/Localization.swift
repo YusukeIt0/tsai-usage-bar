@@ -323,6 +323,25 @@ public enum StringKey: String, CaseIterable, Sendable {
     case contributionsMore
     case earlier
     case later
+    case prTitle
+    case prMergedPerMonth
+    case prMerged
+    case prOpened
+    case prRevertRate
+    case prClosedUnmerged
+    case prOfCount
+    case prLeadTime
+    case prMedian
+    case prLeadRange
+    case prPublicOnly
+    case prIncludePrivate
+    case prPrivateIncluded
+    case prChangeRepositories
+    case prNote
+    case prPrivateRevertNote
+    case prMonthSoFar
+    case prNoPullRequests
+    case prBarLabel
 }
 
 /// All user-facing text in one language. Language changes apply without a restart.
@@ -379,7 +398,27 @@ public struct Strings: Sendable {
         }
     }
 
-    func number(_ n: Int) -> String {
+    /// "152 opened".
+    public func prOpened(_ count: Int) -> String { t(.prOpened, ["count": number(count)]) }
+    /// "4 of 290".
+    public func prOfCount(_ part: Int, _ total: Int) -> String { t(.prOfCount, ["part": number(part), "total": number(total)]) }
+    /// "Half within 13m · 90% within 1h 28m".
+    public func prLeadRange(half: String, p90: String) -> String { t(.prLeadRange, ["half": half, "p90": p90]) }
+    /// "December 2026 (so far)".
+    public func prMonthSoFar(_ month: String) -> String { t(.prMonthSoFar, ["month": month]) }
+    /// VoiceOver text of a month's bar: "November 2026: 285 merged".
+    public func prBarLabel(_ month: String, _ count: Int) -> String { t(.prBarLabel, ["month": month, "count": number(count)]) }
+
+    /// A share as a percentage: "0%", "1.4%", "12%".
+    public func percent(_ fraction: Double) -> String {
+        let f = NumberFormatter()
+        f.numberStyle = .percent
+        f.locale = lang.locale
+        f.maximumFractionDigits = fraction > 0 && fraction < 0.1 ? 1 : 0
+        return f.string(from: NSNumber(value: fraction)) ?? "\(Int((fraction * 100).rounded()))%"
+    }
+
+    public func number(_ n: Int) -> String {
         let f = NumberFormatter()
         f.numberStyle = .decimal
         f.locale = lang.locale
@@ -484,6 +523,20 @@ public struct Strings: Sendable {
     public var contributionsMore: String { t(.contributionsMore) }
     public var earlier: String { t(.earlier) }
     public var later: String { t(.later) }
+    public var prTitle: String { t(.prTitle) }
+    public var prMergedPerMonth: String { t(.prMergedPerMonth) }
+    public var prMerged: String { t(.prMerged) }
+    public var prRevertRate: String { t(.prRevertRate) }
+    public var prClosedUnmerged: String { t(.prClosedUnmerged) }
+    public var prLeadTime: String { t(.prLeadTime) }
+    public var prMedian: String { t(.prMedian) }
+    public var prPublicOnly: String { t(.prPublicOnly) }
+    public var prIncludePrivate: String { t(.prIncludePrivate) }
+    public var prPrivateIncluded: String { t(.prPrivateIncluded) }
+    public var prChangeRepositories: String { t(.prChangeRepositories) }
+    public var prNote: String { t(.prNote) }
+    public var prPrivateRevertNote: String { t(.prPrivateRevertNote) }
+    public var prNoPullRequests: String { t(.prNoPullRequests) }
 }
 
 /// Formats reset times in the Mac's local time zone, in the app's language.

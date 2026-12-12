@@ -119,6 +119,25 @@
     "contributionsLess": "Weniger",
     "contributionsMore": "Mehr",
     "earlier": "Früher",
-    "later": "Später"
+    "later": "Später",
+    "prTitle": "Pull Requests",
+    "prMergedPerMonth": "Gemergte Pull Requests pro Monat",
+    "prMerged": "Gemergt",
+    "prOpened": "{count} erstellt",
+    "prRevertRate": "Revert-Quote",
+    "prClosedUnmerged": "Ohne Merge geschlossen",
+    "prOfCount": "{part} von {total}",
+    "prLeadTime": "Durchlaufzeit",
+    "prMedian": "Median",
+    "prLeadRange": "Hälfte in {half} · 90 % in {p90}",
+    "prPublicOnly": "Nur öffentliche Repos",
+    "prIncludePrivate": "Private Repos einbeziehen…",
+    "prPrivateIncluded": "Ausgewählte private Repos sind enthalten",
+    "prChangeRepositories": "Ändern…",
+    "prNote": "Von dir erstellte Pull Requests. Die Durchlaufzeit reicht vom Erstellen bis zum Merge.",
+    "prPrivateRevertNote": "In privaten Repos zählen nur Revert-Pull-Requests als Reverts.",
+    "prMonthSoFar": "{month} (bisher)",
+    "prNoPullRequests": "Keine Pull Requests",
+    "prBarLabel": "{month}: {count} gemergt"
   }
 }

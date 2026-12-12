@@ -120,6 +120,25 @@
     "contributionsLess": "少",
     "contributionsMore": "多",
     "earlier": "更早",
-    "later": "更晚"
+    "later": "更晚",
+    "prTitle": "拉取请求",
+    "prMergedPerMonth": "每月合并的拉取请求",
+    "prMerged": "已合并",
+    "prOpened": "创建 {count} 个",
+    "prRevertRate": "回滚率",
+    "prClosedUnmerged": "未合并即关闭",
+    "prOfCount": "{part} / {total}",
+    "prLeadTime": "前置时间",
+    "prMedian": "中位数",
+    "prLeadRange": "一半在 {half} 内 · 90% 在 {p90} 内",
+    "prPublicOnly": "仅公开仓库",
+    "prIncludePrivate": "包括私有仓库…",
+    "prPrivateIncluded": "已包括你选择的私有仓库",
+    "prChangeRepositories": "更改…",
+    "prNote": "你创建的拉取请求。前置时间从创建算到合并。",
+    "prPrivateRevertNote": "在私有仓库中，只有回滚的拉取请求计为回滚。",
+    "prMonthSoFar": "{month}（截至目前）",
+    "prNoPullRequests": "没有拉取请求",
+    "prBarLabel": "{month}：合并 {count} 个"
   }
 }

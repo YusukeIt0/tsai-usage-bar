@@ -119,6 +119,25 @@
     "contributionsLess": "Menos",
     "contributionsMore": "Mais",
     "earlier": "Anterior",
-    "later": "Próximo"
+    "later": "Próximo",
+    "prTitle": "Pull requests",
+    "prMergedPerMonth": "Pull requests mesclados por mês",
+    "prMerged": "Mesclados",
+    "prOpened": "{count} abertos",
+    "prRevertRate": "Taxa de reversão",
+    "prClosedUnmerged": "Fechados sem mesclar",
+    "prOfCount": "{part} de {total}",
+    "prLeadTime": "Lead time",
+    "prMedian": "mediana",
+    "prLeadRange": "Metade em até {half} · 90% em até {p90}",
+    "prPublicOnly": "Somente repositórios públicos",
+    "prIncludePrivate": "Incluir repositórios privados…",
+    "prPrivateIncluded": "Os repositórios privados escolhidos estão incluídos",
+    "prChangeRepositories": "Alterar…",
+    "prNote": "Pull requests que você abriu. O lead time vai da abertura ao merge.",
+    "prPrivateRevertNote": "Em repositórios privados, só pull requests de reversão contam como reversões.",
+    "prMonthSoFar": "{month} (até agora)",
+    "prNoPullRequests": "Nenhum pull request",
+    "prBarLabel": "{month}: {count} mesclados"
   }
 }

@@ -20,6 +20,7 @@ final class GitHubConnectTests: SourceTestCase {
                             readUsage: { .success(snap) },
                             readDays: { _ in .failure(.failed(nil)) },
                             readContributions: { .failure(.failed(nil)) },
+                            readPullRequests: { .failure(.failed(nil)) },
                             hasToken: { approved.value },
                             forgetToken: {},
                             login: nil,

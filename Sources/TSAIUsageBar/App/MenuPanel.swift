@@ -48,7 +48,10 @@ final class MenuPanel {
     }
 
     private func present<V: View>(_ view: V) {
-        let host = NSHostingController(rootView: view)
+        // Room below the menu bar on this screen; developers can shrink it to check scrolling.
+        let visibleHeight = ProcessInfo.processInfo.environment["TSAI_PREVIEW_MAX_HEIGHT"].flatMap(Double.init).map { CGFloat($0) }
+            ?? (screen?.visibleFrame.height ?? 900) - 8
+        let host = NSHostingController(rootView: view.environment(\.panelHeightLimit, visibleHeight))
         host.sizingOptions = [.preferredContentSize]
 
         let effect = NSVisualEffectView()

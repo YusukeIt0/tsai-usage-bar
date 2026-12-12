@@ -2,7 +2,8 @@ import SwiftUI
 import UsageCore
 
 /// GitHub Actions' part of its panel: the month window (split by colour with a budget),
-/// the budget on its own, notices, the per-day chart and the contribution graph.
+/// the budget on its own, notices, the per-day chart, pull request figures and the
+/// contribution graph.
 struct GitHubPanel: View {
     @ObservedObject var source: GitHubSource
     @ObservedObject var settings: AppSettings
@@ -46,6 +47,8 @@ struct GitHubPanel: View {
             } onShow: { days in
                 source.loadDays(days.map { DailyUsageLog.dayKey($0) })
             }
+            Divider()
+            PullRequestsSection(source: source, strings: s, lang: settings.appLanguage, now: now)
             Divider()
             if let calendar = source.contributions {
                 ContributionGraph(calendar: calendar, strings: s, lang: settings.appLanguage)

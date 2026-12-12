@@ -119,6 +119,25 @@
     "contributionsLess": "น้อย",
     "contributionsMore": "มาก",
     "earlier": "ก่อนหน้า",
-    "later": "ถัดไป"
+    "later": "ถัดไป",
+    "prTitle": "Pull request",
+    "prMergedPerMonth": "Pull request ที่ merge ต่อเดือน",
+    "prMerged": "Merge แล้ว",
+    "prOpened": "เปิด {count} รายการ",
+    "prRevertRate": "อัตราการ revert",
+    "prClosedUnmerged": "ปิดโดยไม่ merge",
+    "prOfCount": "{part} จาก {total}",
+    "prLeadTime": "Lead time",
+    "prMedian": "ค่ามัธยฐาน",
+    "prLeadRange": "ครึ่งหนึ่งภายใน {half} · 90% ภายใน {p90}",
+    "prPublicOnly": "เฉพาะรีโพสาธารณะ",
+    "prIncludePrivate": "รวมรีโพส่วนตัว…",
+    "prPrivateIncluded": "รวมรีโพส่วนตัวที่คุณเลือกแล้ว",
+    "prChangeRepositories": "เปลี่ยน…",
+    "prNote": "Pull request ที่คุณเปิด Lead time นับจากเปิดจนถึง merge",
+    "prPrivateRevertNote": "ในรีโพส่วนตัว นับเฉพาะ pull request ที่ revert เป็นการ revert",
+    "prMonthSoFar": "{month} (ถึงตอนนี้)",
+    "prNoPullRequests": "ไม่มี pull request",
+    "prBarLabel": "{month}: merge {count} รายการ"
   }
 }

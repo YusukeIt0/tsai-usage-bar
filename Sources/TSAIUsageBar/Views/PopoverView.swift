@@ -15,6 +15,12 @@ struct PopoverView: View {
     /// Result of the last camera press, shown in place of "Updated" for a moment.
     @State private var screenshot: PanelScreenshot.Outcome?
     @State private var clearScreenshot: Task<Void, Never>?
+    /// The service's part at its full height, measured, to scroll it only when the screen is too short.
+    @State private var contentHeight: CGFloat = 0
+    @Environment(\.panelHeightLimit) private var heightLimit
+
+    /// Header, footer, dividers and padding around the service's part, with room to spare.
+    private static let chromeHeight: CGFloat = 120
 
     private var s: Strings { settings.strings }
     private var status: ProviderStatus { model.status(provider) }
@@ -29,6 +35,31 @@ struct PopoverView: View {
                 }
             }
 
+            let available = heightLimit - Self.chromeHeight
+            if contentHeight > available {
+                // Taller than the screen: the header and the buttons stay, the middle scrolls.
+                ScrollView(.vertical) { measuredContent }
+                    .frame(height: max(120, available))
+            } else {
+                measuredContent
+            }
+
+            Divider()
+            footer
+        }
+        .padding(14)
+        .frame(width: 280)
+    }
+
+    private var measuredContent: some View {
+        content
+            .background(GeometryReader { g in Color.clear.preference(key: ContentHeightKey.self, value: g.size.height) })
+            .onPreferenceChange(ContentHeightKey.self) { contentHeight = $0 }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 12) {
             switch provider {
             case .claude: ClaudePanel(source: model.claude, settings: settings, now: model.now, openSettings: openSettings)
             case .codex: CodexPanel(source: model.codex, settings: settings, now: model.now)
@@ -39,12 +70,7 @@ struct PopoverView: View {
             if updates.updateAvailable, let v = updates.latest {
                 UpdateRow(text: s.updateAvailable(v.description), updates: updates, strings: s)
             }
-
-            Divider()
-            footer
         }
-        .padding(14)
-        .frame(width: 280)
     }
 
     // MARK: Footer
@@ -106,5 +132,22 @@ struct PopoverView: View {
                 if !Task.isCancelled { screenshot = nil }
             }
         }
+    }
+}
+
+private struct ContentHeightKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
+private struct PanelHeightLimitKey: EnvironmentKey {
+    static let defaultValue: CGFloat = .infinity
+}
+
+extension EnvironmentValues {
+    /// The tallest the panel may be: the visible height of its screen.
+    var panelHeightLimit: CGFloat {
+        get { self[PanelHeightLimitKey.self] }
+        set { self[PanelHeightLimitKey.self] = newValue }
     }
 }

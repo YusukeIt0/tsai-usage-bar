@@ -119,6 +119,25 @@
     "contributionsLess": "少",
     "contributionsMore": "多",
     "earlier": "前の期間",
-    "later": "次の期間"
+    "later": "次の期間",
+    "prTitle": "プルリクエスト",
+    "prMergedPerMonth": "マージしたPRの数（月ごと）",
+    "prMerged": "マージ",
+    "prOpened": "作成 {count}件",
+    "prRevertRate": "リバート率",
+    "prClosedUnmerged": "マージせず閉じた",
+    "prOfCount": "{part} / {total}件",
+    "prLeadTime": "リードタイム",
+    "prMedian": "中央値",
+    "prLeadRange": "半分が{half}以内 · 90%が{p90}以内",
+    "prPublicOnly": "公開リポジトリのPRだけを数えています",
+    "prIncludePrivate": "非公開のリポジトリも含める…",
+    "prPrivateIncluded": "選んだ非公開リポジトリを含めています",
+    "prChangeRepositories": "選び直す…",
+    "prNote": "自分が作成したPR。リードタイムは作成からマージまで。",
+    "prPrivateRevertNote": "非公開リポジトリでは、取り消しのPRだけをリバートとして数えます。",
+    "prMonthSoFar": "{month}（途中）",
+    "prNoPullRequests": "PRなし",
+    "prBarLabel": "{month}: マージ{count}件"
   }
 }
